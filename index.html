@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grade Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d0d;
+    --surface: #161616;
+    --surface2: #1e1e1e;
+    --border: #2a2a2a;
+    --accent: #c8f135;
+    --accent2: #f1c035;
+    --text: #f0f0f0;
+    --muted: #666;
+    --danger: #ff5f5f;
+    --pass: #c8f135;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    padding: 2rem 1rem 4rem;
+  }
+
+  .noise {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    background-repeat: repeat;
+    background-size: 150px;
+    opacity: 0.4;
+  }
+
+  .container { max-width: 700px; margin: 0 auto; position: relative; z-index: 1; }
+
+  header { margin-bottom: 2.5rem; }
+
+  .eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+
+  h1 {
+    font-size: clamp(2rem, 6vw, 3.2rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+
+  h1 span { color: var(--accent); }
+
+  .subtitle {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 0.5rem;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .subject-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+  }
+
+  .subject-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+  }
+
+  .subject-label {
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  .inputs-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 10px;
+    align-items: end;
+  }
+
+  .field label {
+    display: block;
+    font-size: 10px;
+    font-family: 'DM Mono', monospace;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .field input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .field input:focus { border-color: var(--accent); }
+  .field input::placeholder { color: var(--muted); }
+
+  .bar-wrap {
+    margin-top: 1rem;
+    background: var(--surface2);
+    border-radius: 100px;
+    height: 6px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 100px;
+    background: var(--accent);
+    width: 0%;
+    transition: width 0.5s cubic-bezier(0.34,1.56,0.64,1), background 0.3s;
+  }
+
+  .subject-result {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 0.75rem;
+  }
+
+  .pct-display {
+    font-family: 'DM Mono', monospace;
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--accent);
+    transition: color 0.3s;
+  }
+
+  .grade-pill {
+    font-size: 11px;
+    font-weight: 700;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.08em;
+    padding: 4px 12px;
+    border-radius: 100px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    transition: all 0.3s;
+  }
+
+  .btn-calc {
+    width: 100%;
+    padding: 1rem;
+    background: var(--accent);
+    color: #0d0d0d;
+    border: none;
+    border-radius: 12px;
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.15s;
+    margin-top: 0.5rem;
+  }
+
+  .btn-calc:hover { opacity: 0.9; }
+  .btn-calc:active { transform: scale(0.98); }
+
+  .result-panel {
+    display: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.5rem;
+    margin-top: 1rem;
+    animation: slideUp 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .result-panel.show { display: block; }
+
+  .result-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 1.5rem;
+  }
+
+  .stat-box {
+    background: var(--surface2);
+    border-radius: 10px;
+    padding: 1rem;
+    text-align: center;
+  }
+
+  .stat-label {
+    font-size: 9px;
+    font-family: 'DM Mono', monospace;
+    color: var(--muted);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .stat-value {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .stat-value.big { font-size: 32px; }
+
+  .result-label {
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+
+  .subject-breakdown { display: flex; flex-direction: column; gap: 8px; }
+
+  .breakdown-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .bk-name {
+    font-size: 12px;
+    font-family: 'DM Mono', monospace;
+    color: var(--muted);
+    width: 130px;
+    flex-shrink: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .bk-bar-bg {
+    flex: 1;
+    height: 5px;
+    background: var(--surface2);
+    border-radius: 100px;
+    overflow: hidden;
+  }
+
+  .bk-bar { height: 100%; border-radius: 100px; background: var(--accent); transition: width 0.6s cubic-bezier(0.34,1.56,0.64,1); }
+
+  .bk-pct {
+    font-size: 12px;
+    font-family: 'DM Mono', monospace;
+    color: var(--text);
+    width: 42px;
+    text-align: right;
+  }
+
+  .bk-grade {
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    font-weight: 500;
+    width: 24px;
+    text-align: center;
+  }
+
+  .remark {
+    margin-top: 1.5rem;
+    padding: 1rem 1.2rem;
+    border-radius: 10px;
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    border-left: 3px solid var(--accent);
+    background: #c8f1351a;
+    color: var(--accent);
+    line-height: 1.5;
+  }
+
+  .btn-reset {
+    margin-top: 1rem;
+    width: 100%;
+    padding: 0.75rem;
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    transition: color 0.2s, border-color 0.2s;
+  }
+
+  .btn-reset:hover { color: var(--text); border-color: var(--muted); }
+
+  .footer-note {
+    text-align: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 2rem;
+    letter-spacing: 0.08em;
+  }
+
+  .footer-note a { color: var(--accent); text-decoration: none; }
+
+  @media (max-width: 500px) {
+    .inputs-row { grid-template-columns: 1fr 1fr; }
+    .inputs-row .field:first-child { grid-column: 1 / -1; }
+    .result-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="noise"></div>
+<div class="container">
+  <header>
+    <div class="eyebrow">// student tool v1.0</div>
+    <h1>Grade<br><span>Calculator</span></h1>
+    <div class="subtitle">Enter marks for up to 6 subjects → get CGPA, percentage &amp; grade</div>
+  </header>
+
+  <div id="subjects-wrap"></div>
+
+  <button class="btn-calc" onclick="calculate()">Calculate Results</button>
+
+  <div class="result-panel" id="result-panel">
+    <div class="result-grid" id="result-grid"></div>
+    <div class="result-label">Subject breakdown</div>
+    <div class="subject-breakdown" id="subject-breakdown"></div>
+    <div class="remark" id="remark"></div>
+    <button class="btn-reset" onclick="reset()">Reset &rarr; Calculate again</button>
+  </div>
+
+  <div class="footer-note">
+    built by <a href="https://github.com/dev-harshyadav">harsh yadav</a> &middot; niet noida &middot; 2025
+  </div>
+</div>
+
+<script>
+const SUBJECTS = [
+  "Mathematics", "Physics", "Chemistry", "English", "Programming", "Elective"
+];
+
+const COLOR_MAP = {
+  'O': '#c8f135', 'A+': '#a8e020', 'A': '#7ec832',
+  'B+': '#f1c035', 'B': '#e8a020', 'C': '#ff9040',
+  'F': '#ff5f5f'
+};
+
+function getGrade(pct) {
+  if (pct >= 90) return 'O';
+  if (pct >= 80) return 'A+';
+  if (pct >= 70) return 'A';
+  if (pct >= 60) return 'B+';
+  if (pct >= 50) return 'B';
+  if (pct >= 40) return 'C';
+  return 'F';
+}
+
+function gradeToGP(g) {
+  return {O:10,'A+':9,'A':8,'B+':7,'B':6,'C':5,'F':0}[g] || 0;
+}
+
+function buildSubjects() {
+  const wrap = document.getElementById('subjects-wrap');
+  wrap.innerHTML = '';
+  SUBJECTS.forEach((name, i) => {
+    wrap.innerHTML += `
+    <div class="card" id="card-${i}">
+      <div class="subject-header">
+        <div>
+          <div class="subject-num">// subject ${String(i+1).padStart(2,'0')}</div>
+          <div class="subject-label">${name}</div>
+        </div>
+        <div class="grade-pill" id="gpill-${i}">—</div>
+      </div>
+      <div class="inputs-row">
+        <div class="field">
+          <label>Subject name (optional)</label>
+          <input type="text" id="name-${i}" placeholder="${name}" />
+        </div>
+        <div class="field">
+          <label>Marks obtained</label>
+          <input type="number" id="marks-${i}" placeholder="0" min="0" oninput="liveUpdate(${i})" />
+        </div>
+        <div class="field">
+          <label>Total marks</label>
+          <input type="number" id="total-${i}" placeholder="100" min="1" value="100" oninput="liveUpdate(${i})" />
+        </div>
+      </div>
+      <div class="bar-wrap"><div class="bar-fill" id="bar-${i}"></div></div>
+      <div class="subject-result">
+        <div class="pct-display" id="pct-${i}">0%</div>
+        <div style="font-size:11px;font-family:'DM Mono',monospace;color:var(--muted)" id="raw-${i}">0 / 100</div>
+      </div>
+    </div>`;
+  });
+}
+
+function liveUpdate(i) {
+  const m = parseFloat(document.getElementById(`marks-${i}`).value) || 0;
+  const t = parseFloat(document.getElementById(`total-${i}`).value) || 100;
+  const pct = Math.min(100, (m / t) * 100);
+  const grade = m === 0 && !document.getElementById(`marks-${i}`).value ? '—' : getGrade(pct);
+  const color = COLOR_MAP[grade] || 'var(--muted)';
+
+  document.getElementById(`bar-${i}`).style.width = pct + '%';
+  document.getElementById(`bar-${i}`).style.background = color;
+  document.getElementById(`pct-${i}`).textContent = pct.toFixed(1) + '%';
+  document.getElementById(`pct-${i}`).style.color = color;
+  document.getElementById(`raw-${i}`).textContent = `${m} / ${t}`;
+
+  const pill = document.getElementById(`gpill-${i}`);
+  pill.textContent = grade;
+  pill.style.color = color;
+  pill.style.borderColor = color + '44';
+  pill.style.background = color + '15';
+}
+
+function calculate() {
+  const data = [];
+  for (let i = 0; i < 6; i++) {
+    const mEl = document.getElementById(`marks-${i}`);
+    const tEl = document.getElementById(`total-${i}`);
+    const nEl = document.getElementById(`name-${i}`);
+    const m = parseFloat(mEl.value);
+    const t = parseFloat(tEl.value) || 100;
+    if (!mEl.value || isNaN(m)) continue;
+    const pct = Math.min(100, (m / t) * 100);
+    const grade = getGrade(pct);
+    const name = nEl.value.trim() || SUBJECTS[i];
+    data.push({ name, m, t, pct, grade });
+  }
+
+  if (data.length === 0) {
+    alert('Please enter marks for at least one subject!');
+    return;
+  }
+
+  const totalPct = data.reduce((a, d) => a + d.pct, 0) / data.length;
+  const cgpa = (data.reduce((a, d) => a + gradeToGP(d.grade), 0) / data.length).toFixed(2);
+  const overallGrade = getGrade(totalPct);
+
+  const grid = document.getElementById('result-grid');
+  grid.innerHTML = `
+    <div class="stat-box">
+      <div class="stat-label">Percentage</div>
+      <div class="stat-value big" style="color:${COLOR_MAP[overallGrade]}">${totalPct.toFixed(1)}%</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">CGPA</div>
+      <div class="stat-value big" style="color:${COLOR_MAP[overallGrade]}">${cgpa}</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Grade</div>
+      <div class="stat-value big" style="color:${COLOR_MAP[overallGrade]}">${overallGrade}</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Subjects</div>
+      <div class="stat-value">${data.length}</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Highest</div>
+      <div class="stat-value">${Math.max(...data.map(d=>d.pct)).toFixed(0)}%</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Lowest</div>
+      <div class="stat-value" style="color:${Math.min(...data.map(d=>d.pct))<40?'#ff5f5f':'var(--accent)'}">${Math.min(...data.map(d=>d.pct)).toFixed(0)}%</div>
+    </div>
+  `;
+
+  const breakdown = document.getElementById('subject-breakdown');
+  breakdown.innerHTML = data.map(d => `
+    <div class="breakdown-row">
+      <div class="bk-name">${d.name}</div>
+      <div class="bk-bar-bg"><div class="bk-bar" style="width:${d.pct}%;background:${COLOR_MAP[d.grade]}"></div></div>
+      <div class="bk-pct">${d.pct.toFixed(1)}%</div>
+      <div class="bk-grade" style="color:${COLOR_MAP[d.grade]}">${d.grade}</div>
+    </div>
+  `).join('');
+
+  const remarks = {
+    'O':  'Outstanding performance! You are in the top tier. Keep this up and you will have your pick of opportunities.',
+    'A+': 'Excellent work! You are well above average. A few more pushes and you hit Outstanding.',
+    'A':  'Great result! You are performing strongly. Focus on your weaker subjects to climb further.',
+    'B+': 'Good performance! Above average, but there is room to grow. Identify gaps and work on them.',
+    'B':  'Decent result. You are passing comfortably, but to hit internship targets, aim for A or above.',
+    'C':  'You are passing, but this range will limit your opportunities. Set a study schedule and grind harder.',
+    'F':  'Some subjects need urgent attention. Talk to your professors, make a plan, and start today.'
+  };
+  document.getElementById('remark').textContent = remarks[overallGrade];
+
+  const panel = document.getElementById('result-panel');
+  panel.classList.add('show');
+  panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function reset() {
+  document.getElementById('result-panel').classList.remove('show');
+  document.querySelectorAll('input').forEach(el => el.value = el.type === 'number' && el.placeholder === '100' ? '100' : '');
+  for (let i = 0; i < 6; i++) liveUpdate(i);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+buildSubjects();
+for (let i = 0; i < 6; i++) liveUpdate(i);
+</script>
+</body>
+</html>
