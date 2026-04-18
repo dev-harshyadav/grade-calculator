@@ -59,7 +59,7 @@ A clean, interactive grade calculator for B.Tech students. Enter your marks for 
 **Harsh Yadav** — B.Tech CSE, NIET Noida (2024–2028)
 
 - GitHub: [@dev-harshyadav](https://github.com/dev-harshyadav)
-- LinkedIn: [linkedin.com/in/your-link](https://linkedin.com/in/your-link)
+- LinkedIn: [linkedin.com/in/your-link](https://www.linkedin.com/in/harsh-yadav-a94455387?utm_source=share_via&utm_content=profile&utm_medium=member_ios)
 
 ---
 
